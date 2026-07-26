@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Israel Trip</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f4ff;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  h1 { color: #3b5ba3; }
+  h2 { color: #444; font-weight: normal; }
+
+  img {
+    max-width: 400px;
+    width: 100%;
+    border-radius: 8px;
+    margin: 1.5rem 0;
+  }
+
+  p { max-width: 500px; margin: 1rem auto; line-height: 1.5; }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    max-width: 400px;
+    margin: 1.5rem auto;
+  }
+
+  li {
+    background: white;
+    padding: 0.5rem 1rem;
+    margin: 0.5rem 0;
+    border-radius: 6px;
+  }
+
+  li a {
+    color: #3b5ba3;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  li a:hover {
+    text-decoration: underline;
+  }
+
+  .countdown {
+    max-width: 500px;
+    margin: 1rem auto;
+    background: #3b5ba3;
+    color: white;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+    max-width: 500px;
+    margin: 1.5rem auto;
+  }
+
+  .date-btn {
+    background: white;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .date-btn:hover {
+    background: #dbeafe;
+  }
+
+  .date-btn.active {
+    background: #3b5ba3;
+    color: white;
+    border-color: #3b5ba3;
+  }
+
+  .date-btn.today {
+    border: 3px solid #ffffff; box-shadow: 0 0 0 2px #3b5ba3;
+    font-weight: bold;
+  }
+
+  #entry-box {
+    max-width: 500px;
+    margin: 1.5rem auto;
+    background: white;
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: left;
+  }
+
+  #entry-box h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  #entry-textarea {
+    width: 100%;
+    min-height: 100px;
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+
+  .entry-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+  }
+
+  .entry-buttons button {
+    background: #3b5ba3;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .entry-buttons button:hover {
+    background: #2a437a;
+  }
+
+  .save-row {
+    margin-top: 0.75rem;
+    text-align: right;
+  }
+
+  #save-status {
+    font-size: 0.85rem;
+    color: #16a34a;
+    margin-right: 0.5rem;
+  }
+
+  .export-btn {
+    margin: 1.5rem auto;
+    display: block;
+    background: #3b5ba3;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .export-btn:hover {
+    background: #2a437a;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;"></canvas>
+
+<h1><b>Israel</b></h1>
+<h2><i>July 30 - August 23</i></h2>
+
+<!-- Make sure this filename matches a picture in the same folder -->
+<img src="your-picture.jpg" alt="Trip photo">
+
+<p>A trip to Israel, exploring history, food, and culture.</p>
+
+<ul>
+  <li><a href="https://www.google.com/maps/place/Jerusalem" target="_blank">Visit Jerusalem</a></li>
+  <li><a href="https://www.google.com/maps/place/Tel+Aviv" target="_blank">Explore Tel Aviv</a></li>
+  <li><a href="https://www.google.com/maps/place/Dead+Sea" target="_blank">Float in the Dead Sea</a></li>
+</ul>
+
+<p><a href="https://www.google.com/maps/place/Israel" target="_blank">View on map</a></p>
+
+<h2>Packing List</h2>
+<div id="packing-box" style="max-width:500px;margin:1.5rem auto;background:white;border-radius:6px;padding:1rem;text-align:left;">
+  <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
+    <input type="text" id="packing-input" placeholder="Add an item..." style="flex:1;padding:0.5rem;border-radius:6px;border:1px solid #d1d5db;">
+    <button id="packing-add-btn" style="background:#3b5ba3;color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;">Add</button>
+  </div>
+  <ul id="packing-list" style="list-style:none;padding:0;margin:0;"></ul>
+</div>
+
+<h2>Trip Diary</h2>
+<div class="countdown" id="countdown-box">Loading countdown...</div>
+<p>Click a date to view or edit that day's entry.</p>
+
+<div class="date-grid" id="date-grid"></div>
+
+<div id="entry-box">
+  <h3 id="entry-title">Select a date</h3>
+  <img id="entry-photo" style="display:none;max-width:100%;border-radius:6px;margin-bottom:0.5rem;">
+  <button id="remove-photo-btn" style="display:none;background:#dc2626;color:white;border:none;padding:0.4rem 0.8rem;border-radius:6px;cursor:pointer;font-size:0.85rem;margin-bottom:0.75rem;">Remove Photo</button>
+  <input type="file" id="entry-photo-input" accept="image/*" style="margin-bottom:0.75rem;display:block;">
+  <textarea id="entry-textarea" placeholder="Write about your day here."></textarea>
+  <div class="save-row">
+    <span id="save-status"></span>
+    <button id="save-btn" style="background:#3b5ba3;color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;">Save</button>
+  </div>
+  <div class="entry-buttons">
+    <button id="prev-btn">&#8592; Previous Day</button>
+    <button id="next-btn">Next Day &#8594;</button>
+  </div>
+</div>
+
+<button class="export-btn" id="export-btn">Download Updated File (with your entries)</button>
+
+<script>
+  // Trip year — change this if your trip is in a different year
+  const TRIP_YEAR = 2026;
+
+  // Default/placeholder entries. Editing on the site overrides these
+  // in your browser only, until you use "Download Updated File".
+  const defaultEntries = {
+    "July 30": "Write about your day here.",
+    "July 31": "Write about your day here.",
+    "August 1": "Write about your day here.",
+    "August 2": "Write about your day here.",
+    "August 3": "Write about your day here.",
+    "August 4": "Write about your day here.",
+    "August 5": "Write about your day here.",
+    "August 6": "Write about your day here.",
+    "August 7": "Write about your day here.",
+    "August 8": "Write about your day here.",
+    "August 9": "Write about your day here.",
+    "August 10": "Write about your day here.",
+    "August 11": "Write about your day here.",
+    "August 12": "Write about your day here.",
+    "August 13": "Write about your day here.",
+    "August 14": "Write about your day here.",
+    "August 15": "Write about your day here.",
+    "August 16": "Write about your day here.",
+    "August 17": "Write about your day here.",
+    "August 18": "Write about your day here.",
+    "August 19": "Write about your day here.",
+    "August 20": "Write about your day here.",
+    "August 21": "Write about your day here.",
+    "August 22": "Write about your day here.",
+    "August 23": "Write about your day here."
+  };
+
+  const dateLabels = Object.keys(defaultEntries);
+
+  function labelToDate(label) {
+    return new Date(label + ", " + TRIP_YEAR);
+  }
+
+  function storageKey(label) {
+    return "diary-entry-" + label.replace(/\s+/g, "-");
+  }
+
+  function photoStorageKey(label) {
+    return "diary-photo-" + label.replace(/\s+/g, "-");
+  }
+
+  function getPhoto(label) {
+    return localStorage.getItem(photoStorageKey(label));
+  }
+
+  function setPhoto(label, dataUrl) {
+    if (dataUrl) {
+      localStorage.setItem(photoStorageKey(label), dataUrl);
+    } else {
+      localStorage.removeItem(photoStorageKey(label));
+    }
+  }
+
+  function getEntryText(label) {
+    const saved = localStorage.getItem(storageKey(label));
+    return saved !== null ? saved : defaultEntries[label];
+  }
+
+  function setEntryText(label, text) {
+    localStorage.setItem(storageKey(label), text);
+  }
+
+  let currentIndex = 0;
+  let pendingPhotoDataUrl = null;
+
+  const grid = document.getElementById("date-grid");
+  const entryTitle = document.getElementById("entry-title");
+  const entryTextarea = document.getElementById("entry-textarea");
+  const saveStatus = document.getElementById("save-status");
+
+  function todayLabelIfInRange() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (const label of dateLabels) {
+      const d = labelToDate(label);
+      d.setHours(0, 0, 0, 0);
+      if (d.getTime() === today.getTime()) return label;
+    }
+    return null;
+  }
+
+  function renderCountdown() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = labelToDate(dateLabels[0]);
+    const end = labelToDate(dateLabels[dateLabels.length - 1]);
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+
+    const box = document.getElementById("countdown-box");
+
+    if (today < start) {
+      const days = Math.round((start - today) / 86400000);
+      box.textContent = "Trip starts in " + days + " day" + (days === 1 ? "" : "s") + "!";
+    } else if (today >= start && today <= end) {
+      const dayNum = Math.round((today - start) / 86400000) + 1;
+      box.textContent = "You're on the trip! Day " + dayNum + " of " + dateLabels.length + ".";
+    } else {
+      box.textContent = "Trip completed. Hope it was amazing!";
+    }
+  }
+
+  function selectDate(index) {
+    currentIndex = ((index % dateLabels.length) + dateLabels.length) % dateLabels.length;
+    const label = dateLabels[currentIndex];
+
+    document.querySelectorAll(".date-btn").forEach((b, i) => {
+      b.classList.toggle("active", i === currentIndex);
+    });
+
+    entryTitle.textContent = label;
+    entryTextarea.value = getEntryText(label);
+    saveStatus.textContent = "";
+
+    pendingPhotoDataUrl = null;
+    document.getElementById("entry-photo-input").value = "";
+    const photoEl = document.getElementById("entry-photo");
+    const removeBtn = document.getElementById("remove-photo-btn");
+    const savedPhoto = getPhoto(label);
+    if (savedPhoto) {
+      photoEl.src = savedPhoto;
+      photoEl.style.display = "block";
+      removeBtn.style.display = "inline-block";
+    } else {
+      photoEl.src = "";
+      photoEl.style.display = "none";
+      removeBtn.style.display = "none";
+    }
+  }
+
+  function buildGrid() {
+    const todayLabel = todayLabelIfInRange();
+
+    dateLabels.forEach((label, i) => {
+      const btn = document.createElement("button");
+      btn.className = "date-btn";
+      if (label === todayLabel) btn.classList.add("today");
+      btn.textContent = label.replace("August ", "Aug ").replace("July ", "Jul ");
+      btn.onclick = () => selectDate(i);
+      grid.appendChild(btn);
+    });
+  }
+
+  document.getElementById("entry-photo-input").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingPhotoDataUrl = reader.result;
+      const photoEl = document.getElementById("entry-photo");
+      photoEl.src = pendingPhotoDataUrl;
+      photoEl.style.display = "block";
+      document.getElementById("remove-photo-btn").style.display = "inline-block";
+    };
+    reader.readAsDataURL(file);
+  };
+
+  document.getElementById("remove-photo-btn").onclick = () => {
+    const label = dateLabels[currentIndex];
+    setPhoto(label, null);
+    pendingPhotoDataUrl = null;
+    document.getElementById("entry-photo-input").value = "";
+    document.getElementById("entry-photo").style.display = "none";
+    document.getElementById("remove-photo-btn").style.display = "none";
+    saveStatus.textContent = "Photo removed";
+    setTimeout(() => { saveStatus.textContent = ""; }, 2000);
+  };
+
+  document.getElementById("save-btn").onclick = () => {
+    const label = dateLabels[currentIndex];
+    setEntryText(label, entryTextarea.value);
+    if (pendingPhotoDataUrl !== null) {
+      setPhoto(label, pendingPhotoDataUrl);
+      pendingPhotoDataUrl = null;
+    }
+    saveStatus.textContent = "Saved!";
+    setTimeout(() => { saveStatus.textContent = ""; }, 2000);
+  };
+
+  document.getElementById("prev-btn").onclick = () => selectDate(currentIndex - 1);
+  document.getElementById("next-btn").onclick = () => selectDate(currentIndex + 1);
+
+  document.getElementById("export-btn").onclick = () => {
+    // Build an updated entries object using whatever is saved in localStorage
+    const updatedEntries = {};
+    dateLabels.forEach(label => {
+      updatedEntries[label] = getEntryText(label);
+    });
+
+    // Build the full HTML from the page currently loaded in the browser,
+    // instead of fetching the file over the network (which some browsers
+    // block when the page was opened directly rather than via a server).
+    const currentHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    const newEntriesBlock = "const defaultEntries = " + JSON.stringify(updatedEntries, null, 4) + ";";
+    const updatedHtml = currentHtml.replace(
+      /const defaultEntries = \{[\s\S]*?\};/,
+      newEntriesBlock
+    );
+
+    const blob = new Blob([updatedHtml], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "index.html";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  buildGrid();
+  renderCountdown();
+  selectDate(0);
+
+  // ---------- Packing List ----------
+  const defaultPackingItems = ["Passport", "Phone charger", "Sunscreen", "Comfortable shoes", "Swimsuit"];
+
+  function loadPackingList() {
+    const saved = localStorage.getItem("packing-list");
+    if (saved) return JSON.parse(saved);
+    return defaultPackingItems.map(text => ({ text: text, checked: false }));
+  }
+
+  function savePackingList(list) {
+    localStorage.setItem("packing-list", JSON.stringify(list));
+  }
+
+  let packingList = loadPackingList();
+
+  function renderPackingList() {
+    const ul = document.getElementById("packing-list");
+    ul.innerHTML = "";
+    packingList.forEach((item, i) => {
+      const li = document.createElement("li");
+      li.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid #eee;";
+
+      const left = document.createElement("div");
+      left.style.cssText = "display:flex;align-items:center;gap:0.5rem;";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = item.checked;
+      checkbox.onchange = () => {
+        packingList[i].checked = checkbox.checked;
+        savePackingList(packingList);
+        renderPackingList();
+      };
+
+      const label = document.createElement("span");
+      label.textContent = item.text;
+      if (item.checked) {
+        label.style.textDecoration = "line-through";
+        label.style.color = "#9ca3af";
+      }
+
+      left.appendChild(checkbox);
+      left.appendChild(label);
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "\u00D7";
+      delBtn.style.cssText = "background:none;border:none;color:#dc2626;font-size:1.2rem;cursor:pointer;line-height:1;";
+      delBtn.onclick = () => {
+        packingList.splice(i, 1);
+        savePackingList(packingList);
+        renderPackingList();
+      };
+
+      li.appendChild(left);
+      li.appendChild(delBtn);
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById("packing-add-btn").onclick = () => {
+    const input = document.getElementById("packing-input");
+    const text = input.value.trim();
+    if (!text) return;
+    packingList.push({ text: text, checked: false });
+    savePackingList(packingList);
+    input.value = "";
+    renderPackingList();
+  };
+
+  document.getElementById("packing-input").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") document.getElementById("packing-add-btn").click();
+  });
+
+  renderPackingList();
+
+  // ---------- Confetti ----------
+  const confettiCanvas = document.getElementById("confetti-canvas");
+  const confettiCtx = confettiCanvas.getContext("2d");
+  let confettiPieces = [];
+  let confettiAnimId = null;
+
+  function resizeConfettiCanvas() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeConfettiCanvas);
+  resizeConfettiCanvas();
+
+  const confettiColors = ["#3b5ba3", "#ffffff", "#7d99cf", "#2a437a"];
+
+  function launchConfetti() {
+    const pieceCount = 150;
+    for (let i = 0; i < pieceCount; i++) {
+      confettiPieces.push({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * confettiCanvas.height * 0.3,
+        size: 6 + Math.random() * 6,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        speedY: 2 + Math.random() * 3,
+        speedX: -2 + Math.random() * 4,
+        rotation: Math.random() * 360,
+        rotationSpeed: -6 + Math.random() * 12
+      });
+    }
+    if (!confettiAnimId) {
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    }
+  }
+
+  function animateConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+    confettiPieces.forEach(p => {
+      p.y += p.speedY;
+      p.x += p.speedX;
+      p.rotation += p.rotationSpeed;
+
+      confettiCtx.save();
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate((p.rotation * Math.PI) / 180);
+      confettiCtx.fillStyle = p.color;
+      confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      confettiCtx.restore();
+    });
+
+    confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
+
+    if (confettiPieces.length > 0) {
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiAnimId = null;
+    }
+  }
+
+  document.getElementById("countdown-box").onclick = launchConfetti;
+</script>
+
+</body>
+</html>
